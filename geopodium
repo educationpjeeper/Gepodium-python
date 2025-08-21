@@ -1,0 +1,452 @@
+#import functions
+
+import random
+import sys
+import pip
+import geopy
+import math
+import geographiclib.geodesic
+import time
+
+
+
+#importing the world map from the geopy function
+
+from geopy.geocoders import Nominatim
+from geopy import distance
+from geopy.distance import geodesic
+from geopy.point import Point
+from geopy.distance import great_circle
+from geographiclib.geodesic import Geodesic
+
+#getting the service that calculates the distance and bearing from nominatim which is an open source mapping system
+
+from geopy.geocoders import get_geocoder_for_service
+
+get_geocoder_for_service("nominatim")
+
+geolocator = Nominatim(user_agent="compass_calculator")
+
+#array of countries for the computer and player to choose from
+#array for inventory and shop
+
+shopList = ["compass","hinter"]
+
+playerInventory = ["guesser"]
+
+cheats = [""]
+
+countries = ["Afghanistan","Albania","Algeria","Andorra","Angola","Anguilla","Antigua &amp; Barbuda",
+             "Argentina","Armenia","Aruba","Australia","Austria","Azerbaijan","Bahamas","Bahrain","Bangladesh",
+             "Barbados","Belarus","Belgium","Belize","Bermuda","Bhutan","Bolivia","Bosnia","Botswana",
+             "Brazil","British Virgin Islands","Brunei","Bulgaria","Burkina Faso","Burundi","Cambodia","Cameroon","Cape Verde",
+             "Cayman Islands","Chad","Chile","China","Colombia","Congo","Cook Islands","Costa Rica","Cote D Ivoire","Croatia",
+             "Cruise Ship","Cuba","Cyprus","Czechia","Denmark","Djibouti","Dominica","Dominican Republic","Ecuador","Egypt",
+             "El Salvador","Equatorial Guinea","Estonia","Ethiopia",
+             "Fiji","Finland","France","French Polynesia","French West Indies","Gabon","Gambia","Georgia","Germany",
+             "Ghana","Greece","Greenland","Grenada","Guam","Guatemala","Guernsey","Guinea","Guinea Bissau","Guyana",
+             "Haiti","Honduras","Hong Kong","Hungary","Iceland","India","Indonesia","Iran","Iraq","Ireland","Isle of Man","Israel",
+             "Italy","Jamaica","Japan","Jersey","Jordan","Kazakhstan","Kenya","Kosovo","Kuwait","Kyrgyzstan","Laos",
+             "Latvia","Lebanon","Lesotho","Liberia","Libya","Liechtenstein","Lithuania","Luxembourg","Macau",
+             "Macedonia","Madagascar","Malawi","Malaysia","Maldives","Mali","Malta","Mauritania","Mauritius",
+             "Mexico","Moldova","Monaco","Mongolia","Montenegro","Montserrat","Morocco","Mozambique","Namibia",
+             "Nepal","Netherlands","New Caledonia","New Zealand","Nicaragua","Niger","Nigeria","Norway",
+             "Oman","Pakistan","Palestine","Panama","Papua New Guinea","Paraguay","Peru","Philippines","Poland","Portugal",
+             "Puerto Rico","Qatar","Reunion","Romania","Russia","Rwanda","Miquelon","Samoa","San Marino",
+             "Saudi Arabia","Senegal","Serbia","Seychelles","Sierra Leone","Singapore","Slovakia","Slovenia",
+             "South Africa","South Korea","Spain","Sri Lanka","St Lucia","St Vincent","St. Lucia",
+             "Sudan","Suriname","Sweden","Switzerland","Syria","Taiwan","Tajikistan","Tanzania","Thailand",
+             "Togo","Tonga","Tunisia","Turkey","Turkmenistan","Uganda","Ukraine","United Arab Emirates",
+             "United Kingdom","Uruguay","Uzbekistan","Venezuela","Vietnam","Virgin Islands","Yemen","Zambia","Zimbabwe"]
+
+# to allow for lower case spelling
+
+countrieslower = []
+for x in countries:
+    countrieslower.append(x.lower())
+
+
+#list of hints for different countries
+
+australiaHint = """Neighbor: Indonesia Cultural: Indigenous heritage"""
+brazilHint = """Neighbor: Argentina Cultural: Carnival festival"""
+canadaHint = """Neighbor: United States Cultural: Maple syrup"""
+chinaHint = """Neighbor: India Cultural: Ancient dynasties"""
+egyptHint = """Neighbor: Libya Cultural: Pyramids"""
+franceHint = """Neighbor: Germany Cultural: Fine wine"""
+indiaHint = "Neighbor: Pakistan" "Cultural: Bollywood"
+japanHint = """Neighbor: South Korea Cultural: Sushi"""
+russiaHint = """Neighbor: Ukraine Cultural: Vodka"""
+saHint = """Neighbor: Botswana Cultural: Nelson Mandela"""
+ukHint = """Neighbor: Ireland Cultural: Afternoon tea"""
+usHint = """Neighbor: Mexico Cultural: Hollywood"""
+argentinaHint = """Neighbor: Chile Cultural: Tango and passionate football fans"""
+germanyHint = """Neighbor: Poland Cultural: Beer, Oktoberfest, and engineering excellence"""
+mexicoHint = """Neighbor: Guatemala Cultural: Rich in Aztec and Mayan heritage"""
+southkoreaHint = """Neighbor: North Korea Cultural: K-pop and Korean BBQ"""
+thailandHint = """Neighbor: Cambodia Cultural: Famous for street food and Buddhist temples"""
+italyHint = """Neighbor: Switzerland Cultural: The birthplace of pizza and pasta"""
+saudiarabiaHint = """Neighbor: Yemen Cultural: Home to Mecca and vast desert landscapes"""
+spainHint = """Neighbor: Portugal Cultural: Famous for flamenco and paella"""
+nigeriaHint = """Neighbor: Ghana Cultural: Nollywood and Afrobeat music"""
+indonesiaHint = """Neighbor: Malaysia Cultural: World’s largest archipelago and Batik textiles"""
+turkeyHint = """Neighbor: Greece Cultural: Historical sites like Istanbul and Turkish cuisine"""
+vietnamHint = """Neighbor: China Cultural: Celebrated for pho and bustling markets"""
+
+
+
+#ascii art with the name of the game to make it look nicer
+
+print (" .d8888b.                    8888888b.               888  ..               ")          
+print ("d88P  Y88b                   888   Y88b              888  8P                  ")           
+print ("888    888                   888    888              888                             ")    
+print ("888         .d88b.   .d88b.  888   d88P .d88b.   .d88888 888 888  888 .8888b.d88b.    ")   
+print ("888  88888 d8P  Y8b d88''88b 8888888P  d88''88b d88  888 888 888  888 888' 888 '88b   ")   
+print ("888    888 88888888 888  888 888       888  888 888  888 888 888  888 888  888  888   ")   
+print ("Y88b  d88P Y8b.     Y88..88P 888       Y88..88P Y88b 888 888 Y88bd88Y 888  888  888   ")   
+print (" Y888P88    Y8888Y   'Y88P'  888        Y888P    Y888 88 888  888888  888  888  888\n\n\n")
+
+
+
+userHelp = str(input("Welcome to the GeoPodium, would you like to see the list of countries? Yes or no here: "))
+print
+
+if userHelp == ("yes"):
+    print
+    print(f"{countries, "\n\n\n"}")
+    print
+
+#chooses the mystery country and is outside the while loop so that the country doesn't change after a guess (wb and wa are seperated as
+#wb is the name of the country while wa is the coordinate for the computer to calculate)
+#also includes variables
+
+userRestart = str(input("\nWould you like to play? (?cheat code is CH_EATthePODIUM) Input yes or no here:  "))
+
+#gives cheats
+
+if userRestart == ("no"):
+    exit
+
+if userRestart == ("yes") or userRestart == ("CH_EATthePODIUM"):
+    if userRestart == ("CH_EATthePODIUM"):
+        cheats.append("cheats")
+        print("You have now activated cheats, you can now see the mystery country. Have fun!")
+    hints = 1
+    score = 0
+    d = distance.distance
+    g = Nominatim(user_agent="my_app")
+    wb = random.choice(countries)
+    _, wa = g.geocode(wb)
+    wacompass = geolocator.geocode(wb)
+
+
+
+    while True:
+
+        #player chooses a country to guess, then it will give a distance and compass if the player has bought it
+
+        c = input("Choose your country (type help for a hint): ")
+
+        #unfortunately had to be formatted here so that it could give the hint without the fallback interfering
+
+        if c == ("help"):
+            if hints > 0:
+                if wb.lower() == ("australia"):
+                    print (australiaHint)
+                    hints -= 1
+                elif wb.lower() == ("mexico"):
+                    print (mexicoHint)
+                    hints -= 1
+                elif wb.lower() == ("brazil"):
+                    hints -= 1
+                    print (brazilHint)
+                elif wb.lower() == ("canada"):
+                    print (canadaHint)
+                    hints -= 1
+                elif wb.lower() == ("china"):
+                    print (chinaHint)
+                    hints -= 1
+                elif wb.lower() == ("india"):
+                    print (indiaHint)
+                    hints -= 1
+                elif wb.lower() == ("japan"):
+                    print (japanHint)
+                    hints -= 1
+                elif wb.lower() == ("korea") or wb.lower == ("south korea"):
+                    print (southkoreaHint)
+                    hints -= 1
+                elif wb.lower() == ("russia"):
+                    print (russiaHint)
+                    hints -= 1
+                elif wb.lower() == ("france"):
+                    print (franceHint)
+                    hints -= 1
+                elif wb.lower() == ("egypt"):
+                    print (egyptHint)
+                    hints -= 1
+                elif wb.lower() == ("south africa"):
+                    print (saHint)
+                    hints -= 1
+                elif wb.lower() == ("uk") or wb.lower == ("united kingdom"):
+                    print(ukHint)
+                    hints -= 1
+                elif wb.lower() == ("us") or wb.lower == ("usa") or wb.lower == ("united states"):
+                    print (usHint)
+                    hints -= 1
+                elif wb.lower() == ("argentina"):
+                    print (argentinaHint)
+                    hints -= 1
+                elif wb.lower() == ("germany"):
+                    print (germanyHint)
+                    hints -= 1
+                elif wb.lower() == ("thailand"):
+                    print (thailandHint)
+                    hints -= 1
+                elif wb.lower() == ("italy"):
+                    print (italyHint)
+                    hints -= 1
+                elif wb.lower() == ("saudi arabia"):
+                    print (saudiarabiaHint)
+                    hints -= 1
+                elif wb.lower() == ("spain"):
+                    print (spainHint)
+                    hints -= 1
+                elif wb.lower() == ("nigeria"):
+                    print (nigeriaHint)
+                    hints -= 1
+                elif wb.lower() == ("indonesia"):
+                    print (indonesiaHint)
+                    hints -= 1
+                elif wb.lower() == ("turkey") or wb.lower == ("turkiye"):
+                    print (turkeyHint)
+                    hints -= 1
+                elif wb.lower() == ("vietnam"):
+                    print (vietnamHint)
+                    hints -= 1
+                else:
+                    print(f"\nSorry, there is no hint for your country. Your number of hints is still {hints}\n")
+            else:
+                print(f"\nSorry, you have no hints ({hints})\n")
+
+        # if the player spells the country wrong it doesn't crash
+
+        if c not in countries and c.lower() not in countrieslower:
+            if c == ("help"):
+                continue
+            else:
+                print("\nThere seems to be a spelling error, please try again!\n")
+                time.sleep(1)
+                continue
+
+        #Im not too sure why but it only works if I repeat it before and after the fall back
+
+        if c == ("help"):
+            if hints > 0:
+                if wb.lower() == ("australia"):
+                    print (australiaHint)
+                    hints -= 1
+                elif wb.lower() == ("mexico"):
+                    print (mexicoHint)
+                    hints -= 1
+                elif wb.lower() == ("brazil"):
+                    hints -= 1
+                    print (brazilHint)
+                elif wb.lower() == ("canada"):
+                    print (canadaHint)
+                    hints -= 1
+                elif wb.lower() == ("china"):
+                    print (chinaHint)
+                    hints -= 1
+                elif wb.lower() == ("india"):
+                    print (indiaHint)
+                    hints -= 1
+                elif wb.lower() == ("japan"):
+                    print (japanHint)
+                    hints -= 1
+                elif wb.lower() == ("korea") or wb.lower == ("south korea"):
+                    print (southkoreaHint)
+                    hints -= 1
+                elif wb.lower() == ("russia"):
+                    print (russiaHint)
+                    hints -= 1
+                elif wb.lower() == ("france"):
+                    print (franceHint)
+                    hints -= 1
+                elif wb.lower() == ("egypt"):
+                    print (egyptHint)
+                    hints -= 1
+                elif wb.lower() == ("south africa"):
+                    print (saHint)
+                    hints -= 1
+                elif wb.lower() == ("uk") or wb.lower == ("united kingdom"):
+                    print(ukHint)
+                    hints -= 1
+                elif wb.lower() == ("us") or wb.lower == ("usa") or wb.lower == ("united states"):
+                    print (usHint)
+                    hints -= 1
+                elif wb.lower() == ("argentina"):
+                    print (argentinaHint)
+                    hints -= 1
+                elif wb.lower() == ("germany"):
+                    print (germanyHint)
+                    hints -= 1
+                elif wb.lower() == ("thailand"):
+                    print (thailandHint)
+                    hints -= 1
+                elif wb.lower() == ("italy"):
+                    print (italyHint)
+                    hints -= 1
+                elif wb.lower() == ("saudi arabia"):
+                    print (saudiarabiaHint)
+                    hints -= 1
+                elif wb.lower() == ("spain"):
+                    print (spainHint)
+                    hints -= 1
+                elif wb.lower() == ("nigeria"):
+                    print (nigeriaHint)
+                    hints -= 1
+                elif wb.lower() == ("indonesia"):
+                    print (indonesiaHint)
+                    hints -= 1
+                elif wb.lower() == ("turkey") or wb.lower == ("turkiye"):
+                    print (turkeyHint)
+                    hints -= 1
+                elif wb.lower() == ("vietnam"):
+                    print (vietnamHint)
+                    hints -= 1
+                else:
+                    print(f"\nSorry, there is no hint for your country. Your number of hints is still {hints}\n")
+            else:
+                print(f"\nSorry, you have no hints ({hints})\n")
+
+
+        _, cl = g.geocode(c)
+        clcompass = geolocator.geocode(c)
+
+        if playerInventory.count("compass"):
+            lat1 = clcompass.latitude
+            lon1 = clcompass.longitude
+            lat2 = wacompass.latitude
+            lon2 = wacompass.longitude
+
+            geod = Geodesic.WGS84
+            result = geod.Inverse(lat1, lon1, lat2, lon2) #calculates bearing from the two points
+
+            # get distance and azimuths (bearing)
+            distance = result['s12']    # distance in meters to determine bearing
+            azimuth = result['azi1']    # make azimuth to degrees
+            azimuth = azimuth % 360
+            def azimuth_to_cardinal(azimuth):
+
+                # define cardinal ranges
+                cardinal_ranges = [
+                    (0, 11.25, "N"),
+                    (11.25, 33.75, "NNE"),
+                    (33.75, 56.25, "NE"),
+                    (56.25, 78.75, "ENE"),
+                    (78.75, 101.25, "E"),
+                    (101.25, 123.75, "ESE"),
+                    (123.75, 146.25, "SE"),
+                    (146.25, 168.75, "SSE"),
+                    (168.75, 191.25, "S"),
+                    (191.25, 213.75, "SSW"),
+                    (213.75, 236.25, "SW"),
+                    (236.25, 258.75, "S"),
+                    (258.75, 281.25, "W"),
+                    (281.25, 303.75, "WNW"),
+                    (303.75, 326.25, "NW"),
+                    (326.25, 348.75, "NNW"),
+                    (348.75, 360, "N")  # wraps around for north
+                ]
+
+
+
+                # find the  range
+                for start, end, direction in cardinal_ranges:
+                    if start <= azimuth < end:
+                        return direction
+                return "Unknown"  # fallback just in case
+
+
+
+            cardinal_direction = azimuth_to_cardinal(azimuth)
+            print(f"\nThe distance between {c} and the country is ",f"{round(d(cl, wa).kilometers, 2)}km",f" and the cardinal direction is {cardinal_direction} \n")
+
+            #if you have cheats
+
+            if cheats.count("cheats"):
+                print(f"and the mystery country is {wb}")
+
+            # if the user does not own the compass
+
+        else:
+            if ("compass") not in playerInventory:
+                print(f"\n\nThe distance between {c} and the country is ",f"{round(d(cl, wa).kilometers, 2)}km")
+                if cheats.count("cheats"):
+                    print(f"and the mystery country is {wb}")
+
+
+        print("\n")
+
+        #displays results and if guessed correctly you get 1 score
+
+        if c.lower() == wb.lower():
+            print("Congrats you did it!\n")
+            score += 1
+            print(f"Your new score is now {score}, try to strive to get the new high score!\n")
+            userRestar = str(input("Would you like to play a new game? Your score will save. Input yes or no here (type shop to enter the shop):  "))
+            if userRestar == ("no"):
+                break
+            elif userRestar == ("shop"):
+                time.sleep(1)
+                print("\nWelcome, to the shop here is the list of items you can buy (hinter buys you 1 hint)\n")
+                print("['compass','hinter']")
+                print("    3s        2s\n")
+                shopPurchase = (str(input("Would you like to buy anything, type no to exit, or type the item name to buy:  ")))
+
+                #alllows the player to buy the compass, one of the most powerful items in the game
+
+                if shopPurchase == ("compass"):
+
+                    if playerInventory.count("compass"):
+                        print("You already have the compass")
+
+                    if score >= 2:
+
+                        playerInventory.append("compass")
+                        shopList.remove("compass")
+                        score -= 3
+                        print("\nThanks for yor purchase, the compass has now been added to your inventory\n")
+
+                    else:
+                        print("Sorry, the compass has not been added to your inventory due to a lack of score\n")
+
+                    # buy hints
+
+                if shopPurchase == ("hinter"):
+
+                    if score >= 3:
+                        playerInventory.append("hinter")
+                        shopList.remove("hinter")
+                        score -= 2
+                        hints =+ 1
+                        print(f"\nThanks for your purchase, your number of hints is now {hints}\n")
+
+                    else:
+                        print("Sorry, the compass has not been added to your inventory due to a lack of score\n")
+
+                    #creates new country from the list
+
+                g = Nominatim(user_agent="my_app")
+                wb = random.choice(countries)
+                _, wa = g.geocode(wb)
+                wacompass = geolocator.geocode(wb)
+                continue
+
+            else:
+                g = Nominatim(user_agent="my_app")
+                wb = random.choice(countries)
+                _, wa = g.geocode(wb)
+                wacompass = geolocator.geocode(wb)
+                continue
+
